@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-ink: #0b0f1a;
+  --color-ink-2: #2a3140;
+  --color-muted: #5b6475;
+  --color-subtle: #8a93a3;
+  --color-paper: #fafaf7;
+  --color-paper-2: #f3f3ee;
+  --color-line: #e5e6e1;
+  --color-line-2: #d6d8d1;
+
+  --color-theta: #5b4cf0;
+  --color-theta-soft: #eeecfe;
+  --color-mandate: #6d5df5;
+  --color-mandate-soft: #f0eeff;
+  --color-ledger: #c76a12;
+  --color-ledger-soft: #fdf3e7;
+  --color-scorecard: #0b8f80;
+  --color-scorecard-soft: #e6f6f3;
+  --color-lifecycle: #c93a64;
+  --color-lifecycle-soft: #fcebf0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-theta-soft);
+  color: var(--color-ink);
+}
+
+/* Faint technical grid, faded at the edges */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(11 15 26 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(11 15 26 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.bg-grid-fade {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 40%, transparent 100%);
+}
+.bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Long-form content (articles, legal) without the typography plugin */
+.prose-tl {
+  color: var(--color-ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.prose-tl > * + * {
+  margin-top: 1.1em;
+}
+.prose-tl h2 {
+  color: var(--color-ink);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 2.2em;
+}
+.prose-tl h3 {
+  color: var(--color-ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 1.8em;
+}
+.prose-tl a {
+  color: var(--color-theta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.prose-tl ul,
+.prose-tl ol {
+  padding-left: 1.3em;
+}
+.prose-tl ul {
+  list-style: disc;
+}
+.prose-tl ol {
+  list-style: decimal;
+}
+.prose-tl li + li {
+  margin-top: 0.4em;
+}
+.prose-tl li::marker {
+  color: var(--color-subtle);
+}
+.prose-tl strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.prose-tl blockquote {
+  border-left: 2px solid var(--color-theta);
+  padding-left: 1em;
+  color: var(--color-ink);
+  font-style: normal;
+}
+.prose-tl table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.prose-tl th,
+.prose-tl td {
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.6em 0.75em 0.6em 0;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-tl th {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.prose-tl code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+  background: var(--color-paper-2);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.prose-tl hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin: 2.5em 0;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@keyframes tl-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes tl-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.animate-flow {
+  stroke-dasharray: 4 8;
+  animation: tl-flow 1.4s linear infinite;
+}
+.animate-soft-pulse {
+  animation: tl-pulse 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-flow,
+  .animate-soft-pulse {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -3,7 +3,7 @@
   "collector_id": "col-nordwind-fra-01",
   "base_dir": "..",
   "control_plane": {
-    "endpoint": "https://agent-accountability-demo.vercel.app",
+    "endpoint": "https://demo.thetalayer.io",
     "batch_size": 500,
     "timeout_s": 60
   },

@@ -17,7 +17,7 @@ COL="$ROOT/collector"
 SECRETS="$CP/.vercel/aal-secrets.env"
 PULLED="$CP/.vercel/.env.production.pulled"
 SCOPE="theta-layer"
-URL="https://agent-accountability-demo.vercel.app"
+URL="https://demo.thetalayer.io"
 
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 # shellcheck disable=SC1091

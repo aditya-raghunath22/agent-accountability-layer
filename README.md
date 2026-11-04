@@ -39,7 +39,7 @@ cd collector && python3 -m aal_collector simulate --out sample_sources \
 
 ## Hosted demo (shared with the team)
 
-**https://agent-accountability-demo.vercel.app.** Run `./hosted.sh info` for the shared username and password.
+**https://demo.thetalayer.io** (also reachable at agent-accountability-demo.vercel.app). Run `./hosted.sh info` for the shared username and password.
 
 | Piece | Where |
 |---|---|
@@ -67,6 +67,23 @@ Local development is unchanged: without those variables there's no password and 
 
 **Database migrations aren't run by the Vercel build.** If a change adds a migration (`npm run db:generate`), deploy with
 `./hosted.sh deploy` (migrate, then push) rather than a plain `git push`. Code-only changes can simply be pushed.
+
+## Company website: thetalayer.io
+
+The public marketing site lives in `apps/website` (Next.js 16, statically rendered). It's a separate Vercel project
+(`theta-layer/thetalayer-website`) built from the same repo, with its own Neon database for leads and Resend for email.
+
+| Piece | Where |
+|---|---|
+| Pages | Home, Platform (overview, how it works, integrations, security), Solutions ×5, Pilot, Resources + 3 articles, Company, Contact, Book a Demo, legal (privacy, terms, cookies, imprint) |
+| Book a Demo | Form → Postgres (`leads` table, Neon Frankfurt) → instant email alert via Resend (EU) to `LEAD_NOTIFY_EMAIL` |
+| Lead list | `https://thetalayer.io/leads` (basic auth: credentials in `apps/website/.vercel/website-secrets.env`), with CSV export |
+| Brand | `src/components/logo.tsx` (θ mark), tokens in `src/app/globals.css`, messaging rules in `apps/website/CONTENT_BRIEF.md` |
+| Company details | **Fill in `apps/website/src/lib/company.ts`** before announcing. The legal pages show a draft banner until every placeholder is replaced |
+
+Both Vercel projects skip builds when their folder didn't change (`ignoreCommand` in each `vercel.json`), so a website
+edit only redeploys the website. Email to the requester (confirmation) is off until a mailbox exists for thetalayer.io:
+set `LEAD_CONFIRMATION_EMAIL=true` and `LEAD_REPLY_TO=<your address>` in the website project to enable it.
 
 ## 10-minute talk track for discovery calls
 
