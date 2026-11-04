@@ -95,7 +95,7 @@ export function SiteHeader() {
     g.href ? pathname === g.href : g.columns?.some((c) => c.links.some((l) => pathname === l.href || (l.href !== "/" && pathname.startsWith(l.href + "/")))) ?? false;
 
   return (
-    <header className={clsx("sticky top-0 z-50 transition-colors", scrolled || open || mobile ? "border-b border-line bg-paper/90 backdrop-blur-md" : "border-b border-transparent bg-paper/0")}>
+    <header className={clsx("sticky top-0 z-50 transition-colors", scrolled || open || mobile ? "border-b border-line bg-paper/95 backdrop-blur-md" : "border-b border-transparent bg-paper/0")}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
         Skip to content
       </a>

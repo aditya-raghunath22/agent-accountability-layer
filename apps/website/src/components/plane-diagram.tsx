@@ -18,15 +18,15 @@ const PILLARS = [
 ];
 
 function Shape({ shape, color }: { shape: string; color: string }) {
-  if (shape === "circle") return <span className={clsx("h-3.5 w-3.5 rounded-full border-[1.5px]", color)} />;
-  if (shape === "diamond") return <span className={clsx("h-3 w-3 rotate-45 border-[1.5px]", color)} />;
+  if (shape === "circle") return <span className={clsx("h-3.5 w-3.5 shrink-0 rounded-full border-[1.5px]", color)} />;
+  if (shape === "diamond") return <span className={clsx("h-3 w-3 shrink-0 rotate-45 border-[1.5px]", color)} />;
   if (shape === "triangle")
     return (
-      <svg viewBox="0 0 14 14" className="h-3.5 w-3.5">
+      <svg viewBox="0 0 14 14" className="h-3.5 w-3.5 shrink-0">
         <path d="M7 1.5 L12.8 12 H1.2 Z" fill="#f19bb3" stroke="#c93a64" strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
     );
-  return <span className={clsx("h-3.5 w-3.5 border-[1.5px]", color)} />;
+  return <span className={clsx("h-3.5 w-3.5 shrink-0 border-[1.5px]", color)} />;
 }
 
 function Connector({ className }: { className?: string }) {
@@ -43,7 +43,7 @@ export function PlaneDiagram() {
   return (
     <figure className="relative mx-auto w-full max-w-[1040px]" aria-label="ThetaLayer sits between AI agents and systems of record">
       <div className="mb-3 text-center font-mono text-[10.5px] uppercase tracking-[0.24em] text-subtle">Agents · what they claim</div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {AGENTS.map((a) => (
           <div key={a.label}>
             <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 shadow-[0_1px_0_rgba(11,15,26,0.04)]">
@@ -69,10 +69,10 @@ export function PlaneDiagram() {
               <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/55">Accountability plane</div>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:min-w-[460px]">
             {PILLARS.map((p) => (
               <div key={p.label} className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
-                <span className={clsx("h-2 w-2 rounded-full", p.dot)} />
+                <span className={clsx("h-2 w-2 shrink-0 rounded-full", p.dot)} />
                 <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/85">{p.label}</span>
               </div>
             ))}
