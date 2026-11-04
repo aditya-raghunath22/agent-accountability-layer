@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Wrapper: run the collector from its own directory (relative paths in arguments resolve against collector/).
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+exec python3 -m aal_collector "$@"

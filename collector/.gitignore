@@ -1,0 +1,4 @@
+.spool/
+out/
+__pycache__/
+*.pyc

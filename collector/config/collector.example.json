@@ -1,0 +1,80 @@
+{
+  "tenant_id": "your-tenant-id",
+  "collector_id": "col-yourcompany-site-01",
+  "base_dir": "..",
+  "control_plane": {
+    "endpoint": "https://aal.example.com",
+    "token": "set-via-AAL_COLLECTOR_TOKEN",
+    "batch_size": 500,
+    "timeout_s": 30
+  },
+  "hash_salt": "set-via-AAL_HASH_SALT (never share with the vendor)",
+  "spool_path": ".spool/outbox.db",
+  "dry_run_output": "out/outbound.jsonl",
+  "sources": [
+    { "adapter": "orchestrator_spans", "path": "/var/exports/orchestrator", "amount_decimal": "," },
+    { "adapter": "vendor_platform", "path": "/var/exports/vendor_platform", "amount_decimal": "," },
+    { "adapter": "mail_audit", "path": "/var/exports/mail/unified_audit.jsonl" },
+    {
+      "adapter": "sheets_activity",
+      "path": "/var/exports/sheets/activity_log.csv",
+      "columns": ["received_on", "vendor_id", "vendor_name", "supplier_invoice_no", "amount", "currency", "invoice_class", "status"],
+      "key_columns": { "vendor_id": "vendor_id", "supplier_invoice_number": "supplier_invoice_no" }
+    },
+    { "adapter": "erp_change_log", "path": "/var/exports/erp/cdhdr_cdpos.csv", "timezone": "Europe/Berlin" },
+    {
+      "adapter": "erp_payments",
+      "path": "/var/exports/erp/payment_run.csv",
+      "timezone": "Europe/Berlin",
+      "run_local_time": "06:00",
+      "invoice_index_path": "/var/exports/erp/cdhdr_cdpos.csv"
+    },
+    { "adapter": "approvals", "path": "/var/exports/approvals/tasks.json", "enabled": true }
+  ],
+  "identity_map": {
+    "agents": {
+      "sp-my-agent": "my-agent",
+      "sp-my-agent@yourtenant.onmicrosoft.com": "my-agent",
+      "SVC_MYAGENT": "my-agent"
+    },
+    "people": {
+      "first.last@yourcompany.com": "p_flast",
+      "FLAST": "p_flast"
+    },
+    "systems": {
+      "BATCH_PAYMENTS": "erp_payment_run"
+    }
+  },
+  "agents": {
+    "my-agent": {
+      "name": "My Agent",
+      "platform": "orchestrator",
+      "entity": "XX01",
+      "identity": "service_principal",
+      "owner": "p_flast"
+    },
+    "my-vendor-agent": {
+      "name": "My Vendor Agent",
+      "platform": "vendor_platform",
+      "entity": "XX01",
+      "identity": "delegated",
+      "owner": "p_flast",
+      "vendor_agent_name": "Display name in the vendor platform export"
+    }
+  },
+  "pricing": {
+    "models": {
+      "frontier-pro": { "input_per_1m_eur": 10.0, "output_per_1m_eur": 40.0, "price_ref": "frontier-pro@2026-09" },
+      "swift-mini": { "input_per_1m_eur": 0.40, "output_per_1m_eur": 1.60, "price_ref": "swift-mini@2026-09" }
+    },
+    "vendor_platform": { "credit_price_eur": 0.025, "price_ref": "vendor-platform-credits@2026-09" }
+  },
+  "redaction": {
+    "hash_supplier_invoice_numbers": true,
+    "hash_ibans": true,
+    "hash_message_ids": true,
+    "email_domain_only": true,
+    "outbound_dlp_scan": true,
+    "extra_attribute_denylist": []
+  }
+}

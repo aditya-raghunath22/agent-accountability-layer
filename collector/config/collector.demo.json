@@ -1,0 +1,104 @@
+{
+  "tenant_id": "nordwind",
+  "collector_id": "col-nordwind-fra-01",
+  "base_dir": "..",
+  "control_plane": {
+    "endpoint": "http://localhost:3000",
+    "token": "aal_demo_nordwind_7f3c9a1e5b2d4f60",
+    "batch_size": 500,
+    "timeout_s": 30
+  },
+  "hash_salt": "nordwind-demo-salt-2026",
+  "spool_path": ".spool/outbox.db",
+  "dry_run_output": "out/outbound.jsonl",
+  "collection_time": "2026-11-04T06:00:00.000Z",
+  "sources": [
+    { "adapter": "orchestrator_spans", "path": "sample_sources/orchestrator", "amount_decimal": "," },
+    { "adapter": "vendor_platform", "path": "sample_sources/vendor_platform", "amount_decimal": "," },
+    { "adapter": "mail_audit", "path": "sample_sources/mail/unified_audit.jsonl" },
+    {
+      "adapter": "sheets_activity",
+      "path": "sample_sources/sheets/activity_log.csv",
+      "columns": ["received_on", "vendor_id", "vendor_name", "supplier_invoice_no", "amount", "currency", "invoice_class", "status"],
+      "key_columns": { "vendor_id": "vendor_id", "supplier_invoice_number": "supplier_invoice_no" }
+    },
+    { "adapter": "erp_change_log", "path": "sample_sources/erp/cdhdr_cdpos.csv", "timezone": "Europe/Berlin" },
+    {
+      "adapter": "erp_payments",
+      "path": "sample_sources/erp/payment_run.csv",
+      "timezone": "Europe/Berlin",
+      "run_local_time": "06:00",
+      "invoice_index_path": "sample_sources/erp/cdhdr_cdpos.csv"
+    },
+    { "adapter": "approvals", "path": "sample_sources/approvals/tasks.json" }
+  ],
+  "identity_map": {
+    "agents": {
+      "sp-ap-intake-de": "ap-intake-de",
+      "sp-ap-intake-de@nordwind.onmicrosoft.com": "ap-intake-de",
+      "SVC_APAGENT_DE": "ap-intake-de",
+      "sp-vendor-master": "vendor-master",
+      "sp-vendor-master@nordwind.onmicrosoft.com": "vendor-master",
+      "SVC_VENDORAGENT": "vendor-master"
+    },
+    "people": {
+      "k.bauer@nordwind.de": "p_kbauer",
+      "KBAUER": "p_kbauer",
+      "m.schulz@nordwind.de": "p_mschulz",
+      "MSCHULZ": "p_mschulz",
+      "j.devries@nordwind.nl": "p_jdevries",
+      "JDEVRIES": "p_jdevries",
+      "a.visser@nordwind.nl": "p_avisser",
+      "AVISSER": "p_avisser",
+      "l.hoffmann@nordwind.de": "p_lhoffmann",
+      "LHOFFMANN": "p_lhoffmann",
+      "t.weber@nordwind.de": "p_tweber",
+      "TWEBER": "p_tweber"
+    },
+    "systems": {}
+  },
+  "agents": {
+    "ap-intake-de": {
+      "name": "AP Intake Agent · DACH",
+      "platform": "orchestrator",
+      "entity": "DE01",
+      "identity": "service_principal",
+      "owner": "p_kbauer"
+    },
+    "ap-intake-nl": {
+      "name": "AP Intake Agent · Benelux",
+      "platform": "vendor_platform",
+      "entity": "NL01",
+      "identity": "delegated",
+      "owner": "p_jdevries",
+      "vendor_agent_name": "AP Invoice Agent Benelux"
+    },
+    "vendor-master": {
+      "name": "Vendor Master Data Agent",
+      "platform": "orchestrator",
+      "identity": "service_principal",
+      "owner": "p_lhoffmann"
+    }
+  },
+  "pricing": {
+    "models": {
+      "frontier-pro": { "input_per_1m_eur": 10.0, "output_per_1m_eur": 40.0, "price_ref": "frontier-pro@2026-09" },
+      "swift-mini": { "input_per_1m_eur": 0.40, "output_per_1m_eur": 1.60, "price_ref": "swift-mini@2026-09" }
+    },
+    "vendor_platform": { "credit_price_eur": 0.025, "price_ref": "vendor-platform-credits@2026-09" }
+  },
+  "redaction": {
+    "drop_tool_arguments": true,
+    "drop_tool_results": true,
+    "hash_supplier_invoice_numbers": true,
+    "hash_ibans": true,
+    "hash_message_ids": true,
+    "email_domain_only": true,
+    "drop_email_subjects": true,
+    "drop_cell_values": true,
+    "drop_approval_comments": true,
+    "enforce_attribute_allow_list": true,
+    "outbound_dlp_scan": true,
+    "extra_attribute_denylist": []
+  }
+}

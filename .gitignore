@@ -1,0 +1,27 @@
+# OS / editors
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Dependencies and build output
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Secrets and local environment (Vercel links, pulled env, demo secrets)
+.vercel/
+.env*
+!.env.example
+
+# Local data
+apps/control-plane/.data/
+
+# Collector: generated sample exports (deterministic, regenerate with `simulate --seed 42`), outbox, dry-run output
+collector/sample_sources/
+collector/.spool/
+collector/out/
+__pycache__/
+*.pyc
+
+*.log

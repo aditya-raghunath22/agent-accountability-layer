@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-accountability.dev/contracts/event-envelope/1.0.json",
+  "title": "Agent Accountability Layer - canonical event envelope v1.0",
+  "description": "The only shape of data allowed to leave the customer-side collector. Shared by the Python collector and the control plane ingestion API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "tenant_id",
+    "source_system",
+    "source_event_id",
+    "event_type",
+    "occurred_at",
+    "observed_at",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["1.0"] },
+    "event_id": { "type": "string", "pattern": "^evt_[a-f0-9]{32}$" },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "source_system": {
+      "type": "string",
+      "enum": [
+        "agent_runtime.orchestrator",
+        "agent_runtime.vendor_platform",
+        "mail.exchange_audit",
+        "sheets.workbook_audit",
+        "erp.change_log",
+        "erp.payments",
+        "approvals.workflow"
+      ]
+    },
+    "source_event_id": { "type": "string", "minLength": 1 },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "run.started",
+        "run.completed",
+        "model.call",
+        "tool.call",
+        "app.audit",
+        "approval.requested",
+        "approval.decided",
+        "outcome.updated",
+        "cost.allocated"
+      ]
+    },
+    "occurred_at": { "type": "string", "format": "date-time", "minLength": 20 },
+    "observed_at": { "type": "string", "format": "date-time", "minLength": 20 },
+    "agent": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "type": "string", "minLength": 1 },
+        "agent_version": { "type": ["string", "null"] },
+        "platform": { "type": ["string", "null"], "enum": ["orchestrator", "vendor_platform", null] }
+      }
+    },
+    "run": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["run_id"],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "parent_run_id": { "type": ["string", "null"] },
+        "step_id": { "type": ["string", "null"] }
+      }
+    },
+    "actor": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "initiating_user_id": { "type": ["string", "null"] },
+        "effective_identity": { "type": ["string", "null"] },
+        "identity_type": {
+          "type": ["string", "null"],
+          "enum": ["agent_service_principal", "delegated_user", "user", "system", "unknown", null]
+        }
+      }
+    },
+    "tool": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["tool_id", "operation_class"],
+      "properties": {
+        "tool_id": { "type": "string", "minLength": 1 },
+        "operation": { "type": ["string", "null"] },
+        "operation_class": { "type": "string", "enum": ["read", "write", "send", "approve", "compute"] }
+      }
+    },
+    "object": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["system", "type"],
+      "properties": {
+        "system": { "type": "string", "enum": ["mail", "sheets", "erp", "approvals", "agent"] },
+        "type": {
+          "type": "string",
+          "enum": ["email", "sheet_row", "invoice_doc", "vendor", "payment", "approval", "task", "run"]
+        },
+        "ref": { "type": ["string", "null"] }
+      }
+    },
+    "action": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["result"],
+      "properties": {
+        "intent": { "type": ["string", "null"] },
+        "result": { "type": "string", "enum": ["success", "failure", "timeout", "pending", "denied", "unknown"] },
+        "external_ref": { "type": ["string", "null"] },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["approval_id"],
+      "properties": {
+        "approval_id": { "type": "string", "minLength": 1 },
+        "decision": { "type": ["string", "null"], "enum": ["requested", "approved", "rejected", "completed", null] },
+        "approver_id": { "type": ["string", "null"] }
+      }
+    },
+    "cost": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["amount", "currency", "basis"],
+      "properties": {
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "enum": ["EUR"] },
+        "basis": { "type": "string", "enum": ["metered", "allocated"] },
+        "model": { "type": ["string", "null"] },
+        "input_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "output_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "credits": { "type": ["number", "null"], "minimum": 0 },
+        "price_ref": { "type": ["string", "null"] }
+      }
+    },
+    "outcome": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["ref", "status"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["paid", "payment_blocked", "reversed"] }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "description": "Allow-listed business metadata. Values must be scalars; no free text from source systems.",
+      "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+    },
+    "correlation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "hints": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+        }
+      }
+    },
+    "sensitivity": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["financial", "pii", "credential", "confidential"] }
+    },
+    "redactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "action"],
+        "properties": {
+          "field": { "type": "string", "minLength": 1 },
+          "action": { "type": "string", "enum": ["dropped", "hashed", "masked", "truncated"] }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["collector_id", "adapter", "adapter_version", "raw_digest"],
+      "properties": {
+        "collector_id": { "type": "string", "minLength": 1 },
+        "adapter": { "type": "string", "minLength": 1 },
+        "adapter_version": { "type": "string", "minLength": 1 },
+        "raw_digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      }
+    }
+  }
+}
