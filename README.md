@@ -43,7 +43,8 @@ cd collector && python3 -m aal_collector simulate --out sample_sources \
 
 | Piece | Where |
 |---|---|
-| Control plane | Vercel project `theta-layer/agent-accountability-demo`, region Frankfurt (`fra1`) |
+| Code | GitHub [`aditya-raghunath22/agent-accountability-layer`](https://github.com/aditya-raghunath22/agent-accountability-layer) (private) |
+| Control plane | Vercel project `theta-layer/agent-accountability-demo` (Root Directory `apps/control-plane`), region Frankfurt (`fra1`). Every push to `main` deploys to production, and other branches get preview deployments behind Vercel login plus the shared password |
 | Database | Neon Postgres (free plan, Frankfurt) via the Vercel marketplace; `DATABASE_URL` is injected by Vercel |
 | Access | Shared password (HTTP basic auth) on every page and server action. The collector API uses its own bearer token, and generated per-deployment URLs additionally require Vercel login |
 | Secrets | `apps/control-plane/.vercel/aal-secrets.env` on this laptop only (git-ignored, never uploaded) and in Vercel env vars |
@@ -51,7 +52,7 @@ cd collector && python3 -m aal_collector simulate --out sample_sources \
 
 ```bash
 ./hosted.sh info              # URL + shared login
-./hosted.sh deploy            # migrate Neon, deploy the current code to production
+./hosted.sh deploy            # migrate Neon, push main, wait until the commit is live
 ./hosted.sh load              # (re)ship the demo evidence to the hosted app (idempotent)
 ./hosted.sh rotate-password   # new shared password + redeploy
 ```
@@ -63,6 +64,9 @@ The hosted app behaves like local with three differences, all set by environment
 - **Reconciliation:** runs once when the collector finishes shipping, rather than after every batch (`AAL_RECONCILE_ON_INGEST=false`).
 
 Local development is unchanged: without those variables there's no password and everything is enabled.
+
+**Database migrations aren't run by the Vercel build.** If a change adds a migration (`npm run db:generate`), deploy with
+`./hosted.sh deploy` (migrate, then push) rather than a plain `git push`. Code-only changes can simply be pushed.
 
 ## 10-minute talk track for discovery calls
 

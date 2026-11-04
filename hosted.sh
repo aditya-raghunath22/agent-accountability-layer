@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Hosted demo on Vercel (project theta-layer/agent-accountability-demo) + Neon Postgres (fra1).
+# Vercel deploys automatically from GitHub (aditya-raghunath22/agent-accountability-layer): every push to
+# `main` goes to production, and every other branch gets a protected preview deployment.
 #
 #   ./hosted.sh info              print the URL and shared login
-#   ./hosted.sh deploy            migrate the Neon database, then deploy the control plane to production
+#   ./hosted.sh deploy            migrate the Neon database, push main, wait until that commit is live
 #   ./hosted.sh load              ship the demo evidence from this laptop to the hosted app (idempotent)
-#   ./hosted.sh rotate-password   set a new shared password and redeploy
+#   ./hosted.sh rotate-password   set a new shared password and redeploy production
 #
 # Secrets live in apps/control-plane/.vercel/aal-secrets.env (git-ignored, never uploaded).
 set -euo pipefail
@@ -24,6 +26,21 @@ command -v vercel >/dev/null || { echo "Vercel CLI not found: npm install -g ver
 [ -f "$SECRETS" ] || { echo "Missing $SECRETS"; exit 1; }
 set -a; . "$SECRETS"; set +a
 
+wait_for_commit() {
+  local sha="$1"
+  printf "→ Waiting for %s to go live " "${sha:0:7}"
+  for _ in $(seq 1 120); do
+    if curl -s "$URL/api/health" | grep -q "\"commit\":\"$sha\""; then echo; echo "✓ Live: $URL (${sha:0:7})"; return 0; fi
+    printf "."; sleep 5
+  done
+  echo; echo "Timed out; check https://vercel.com/$SCOPE/agent-accountability-demo/deployments"; exit 1
+}
+
+redeploy_production() {
+  # Env var changes only apply to new deployments: rebuild the current production deployment
+  (cd "$ROOT" && vercel redeploy "$URL" --environment production --scope "$SCOPE" >/dev/null)
+}
+
 pull_env() {
   (cd "$CP" && umask 077 && vercel env pull "$PULLED" --environment production --yes --scope "$SCOPE" >/dev/null)
 }
@@ -35,14 +52,17 @@ case "${1:-info}" in
     echo "Password: $AAL_BASIC_AUTH_PASSWORD"
     ;;
   deploy)
+    cd "$ROOT"
+    if [ -n "$(git status --porcelain)" ]; then echo "Uncommitted changes: commit them first (Vercel deploys from GitHub)."; exit 1; fi
+    [ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] || { echo "Switch to main to deploy production."; exit 1; }
     pull_env
     echo "→ Migrating Neon (direct connection)"
     # Only the database URL comes from the pulled file: Vercel returns sensitive values as "[SENSITIVE]"
     DB_URL=$(grep '^DATABASE_URL_UNPOOLED=' "$PULLED" | cut -d= -f2- | tr -d '"')
     (cd "$CP" && DATABASE_URL="$DB_URL" npx tsx scripts/migrate.ts)
-    echo "→ Deploying to production"
-    (cd "$CP" && vercel deploy --prod --yes --scope "$SCOPE" >/dev/null)
-    curl -sf "$URL/api/health" && echo && echo "✓ Deployed: $URL"
+    echo "→ Pushing main (Vercel builds from GitHub)"
+    git push origin main
+    wait_for_commit "$(git rev-parse HEAD)"
     ;;
   load)
     echo "→ Shipping demo evidence to $URL"
@@ -60,7 +80,7 @@ path, new = sys.argv[1], sys.argv[2]
 s = open(path).read()
 open(path, "w").write(re.sub(r"^AAL_BASIC_AUTH_PASSWORD=.*$", "AAL_BASIC_AUTH_PASSWORD=" + new, s, flags=re.M))
 EOF
-    (cd "$CP" && vercel deploy --prod --yes --scope "$SCOPE" >/dev/null)
+    redeploy_production
     echo "✓ New password active: $NEW"
     ;;
   *)
