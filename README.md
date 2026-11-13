@@ -76,14 +76,14 @@ The public marketing site lives in `apps/website` (Next.js 16, statically render
 | Piece | Where |
 |---|---|
 | Pages | Home, Platform (overview, how it works, integrations, security), Solutions ×5, Pilot, Resources + 3 articles, Company, Contact, Book a Demo, legal (privacy, terms, cookies, imprint) |
-| Book a Demo | Form → Postgres (`leads` table, Neon Frankfurt) → instant email alert via Resend (EU) to `LEAD_NOTIFY_EMAIL` |
+| Book a Demo | Form → Postgres (`leads` table, Neon Frankfurt) → instant email alert via Resend (EU) to `LEAD_NOTIFY_EMAIL` (aditya@thetalayer.io) |
 | Lead list | `https://thetalayer.io/leads` (basic auth: credentials in `apps/website/.vercel/website-secrets.env`), with CSV export |
 | Brand | `src/components/logo.tsx` (θ mark), tokens in `src/app/globals.css`, messaging rules in `apps/website/CONTENT_BRIEF.md` |
 | Company details | **Fill in `apps/website/src/lib/company.ts`** before announcing. The legal pages show a draft banner until every placeholder is replaced |
 
 Both Vercel projects skip builds when their folder didn't change (`ignoreCommand` in each `vercel.json`), so a website
 edit only redeploys the website. Requesters get a confirmation from `team@thetalayer.io`; replies go to `LEAD_REPLY_TO`
-(currently adrag2288@proton.me). Turn confirmations off with `LEAD_CONFIRMATION_EMAIL=false` and redeploy.
+(aditya@thetalayer.io). Turn confirmations off with `LEAD_CONFIRMATION_EMAIL=false` and redeploy.
 
 ## 10-minute talk track for discovery calls
 
