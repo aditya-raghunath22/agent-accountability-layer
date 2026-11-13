@@ -82,8 +82,8 @@ The public marketing site lives in `apps/website` (Next.js 16, statically render
 | Company details | **Fill in `apps/website/src/lib/company.ts`** before announcing. The legal pages show a draft banner until every placeholder is replaced |
 
 Both Vercel projects skip builds when their folder didn't change (`ignoreCommand` in each `vercel.json`), so a website
-edit only redeploys the website. Email to the requester (confirmation) is off until a mailbox exists for thetalayer.io:
-set `LEAD_CONFIRMATION_EMAIL=true` and `LEAD_REPLY_TO=<your address>` in the website project to enable it.
+edit only redeploys the website. Requesters get a confirmation from `team@thetalayer.io`; replies go to `LEAD_REPLY_TO`
+(currently adrag2288@proton.me). Turn confirmations off with `LEAD_CONFIRMATION_EMAIL=false` and redeploy.
 
 ## 10-minute talk track for discovery calls
 

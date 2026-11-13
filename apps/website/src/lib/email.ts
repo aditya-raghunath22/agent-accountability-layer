@@ -75,14 +75,25 @@ export async function notifyTeam(input: LeadInput, meta: { id: number | null; so
   });
 }
 
-/** Optional confirmation to the requester. Enable with LEAD_CONFIRMATION_EMAIL=true once a team mailbox exists. */
+/** Confirmation to the requester. Enabled with LEAD_CONFIRMATION_EMAIL=true; replies go to LEAD_REPLY_TO. */
 export async function confirmToRequester(input: LeadInput): Promise<boolean> {
   if (process.env.LEAD_CONFIRMATION_EMAIL !== "true") return false;
   const replyTo = process.env.LEAD_REPLY_TO || undefined;
-  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#0b0f1a">
+  const demo = input.kind === "demo";
+  const what = demo ? "demo request" : "message";
+  const next = demo
+    ? "We'll get back to you within one business day to find a time for a 30-minute walkthrough. If you can, have one agent workflow in mind: we'll show you what its mandate, ledger and scorecard would look like."
+    : "We'll get back to you within one business day.";
+  const reply = replyTo ? "If there's anything you'd like to add, just reply to this email." : "";
+  const footer = `You're receiving this email because you submitted the ${demo ? "Book a Demo" : "contact"} form at thetalayer.io. We don't send newsletters, and we never sell your data.`;
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#0b0f1a;max-width:560px">
 <p>Hi ${esc(input.firstName)},</p>
-<p>Thanks for your interest in ThetaLayer. We've received your ${input.kind === "demo" ? "demo request" : "message"} and will get back to you within one business day${input.kind === "demo" ? " to find a time for a 30-minute walkthrough" : ""}.</p>
-<p>— The ThetaLayer team<br><span style="color:#5b6475">The accountability plane for AI agents · thetalayer.io</span></p>
+<p>Thanks for your interest in ThetaLayer. We've received your ${what}.</p>
+<p>${esc(next)}</p>
+${reply ? `<p>${esc(reply)}</p>` : ""}
+<p>— The ThetaLayer team<br><span style="color:#5b6475">The accountability plane for AI agents · <a href="https://thetalayer.io" style="color:#5b4cf0">thetalayer.io</a></span></p>
+<p style="margin-top:28px;font-size:12px;color:#8a93a3">${esc(footer)}</p>
 </div>`;
-  return send({ from: FROM_TEAM, to: [input.email], ...(replyTo ? { reply_to: replyTo } : {}), subject: "We've received your request — ThetaLayer", html });
+  const text = [`Hi ${input.firstName},`, "", `Thanks for your interest in ThetaLayer. We've received your ${what}.`, "", next, ...(reply ? ["", reply] : []), "", "— The ThetaLayer team", "The accountability plane for AI agents · https://thetalayer.io", "", footer].join("\n");
+  return send({ from: FROM_TEAM, to: [input.email], ...(replyTo ? { reply_to: replyTo } : {}), subject: `We've received your ${what} — ThetaLayer`, html, text });
 }

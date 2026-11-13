@@ -20,4 +20,4 @@ npx tsc --noEmit && npx eslint src
 
 Environment (Vercel project `theta-layer/thetalayer-website`): `DATABASE_URL`, `RESEND_API_KEY`, `RESEND_EMAIL_DOMAIN`
 (from the Neon and Resend integrations), `LEAD_NOTIFY_EMAIL`, `LEADS_ADMIN_USER`, `LEADS_ADMIN_PASSWORD`, `LEAD_IP_SALT`;
-optional `LEAD_CONFIRMATION_EMAIL=true` + `LEAD_REPLY_TO` once a thetalayer.io mailbox exists.
+`LEAD_CONFIRMATION_EMAIL=true` + `LEAD_REPLY_TO` (confirmation to the requester; replies go to that address).
