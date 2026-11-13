@@ -54,6 +54,16 @@ export type LeadInput = {
 
 export type FieldErrors = Partial<Record<keyof LeadInput, string>>;
 
+/**
+ * Result of a submission. Error states echo back what was submitted (`values`) so the form can be
+ * refilled even when it is re-rendered from scratch (e.g. a no-JavaScript submission).
+ */
+export type LeadState =
+  | { status: "idle" }
+  | { status: "success"; firstName: string }
+  | { status: "error"; message: string; errors?: FieldErrors; values?: LeadInput };
+export type LeadAction = (prev: LeadState, formData: FormData) => Promise<LeadState>;
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clip = (s: string, n: number) => s.trim().slice(0, n);
 

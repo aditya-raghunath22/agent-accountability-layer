@@ -5,9 +5,7 @@ import { after } from "next/server";
 import { headers } from "next/headers";
 import { getSql } from "@/lib/db";
 import { confirmToRequester, notifyTeam } from "@/lib/email";
-import { parseLead, type FieldErrors } from "@/lib/leads";
-
-export type LeadState = { status: "idle" } | { status: "success"; firstName: string } | { status: "error"; message: string; errors?: FieldErrors };
+import { parseLead, type LeadState } from "@/lib/leads";
 
 const MAX_PER_HOUR = 5;
 const MIN_FILL_MS = 2500;
@@ -40,7 +38,7 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
   }
 
   const { input, errors } = parseLead(fd);
-  if (Object.keys(errors).length) return { status: "error", message: "Please check the highlighted fields.", errors };
+  if (Object.keys(errors).length) return { status: "error", message: "Please check the highlighted fields.", errors, values: input };
 
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
@@ -55,7 +53,7 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
     try {
       const [{ n }] = await sql<{ n: number }[]>`
         select count(*)::int as n from leads where ip_hash = ${hash} and created_at > now() - interval '1 hour'`;
-      if (n >= MAX_PER_HOUR) return { status: "error", message: "Too many requests from your network. Please try again in an hour, or email us." };
+      if (n >= MAX_PER_HOUR) return { status: "error", message: "Too many requests from your network. Please try again in an hour, or email us.", values: input };
       const [row] = await sql<{ id: number }[]>`
         insert into leads (kind, first_name, last_name, email, company, job_title, role, company_size, region, workflows,
                            inquiry_type, message, consent, source_path, referrer, utm, ip_hash)
@@ -67,7 +65,7 @@ export async function submitLead(_prev: LeadState, fd: FormData): Promise<LeadSt
       id = Number(row.id);
     } catch (e) {
       console.error("[lead] database error", e);
-      return { status: "error", message: "Something went wrong on our side. Please try again in a moment." };
+      return { status: "error", message: "Something went wrong on our side. Please try again in a moment.", values: input };
     }
   } else {
     console.info("[lead] (no DATABASE_URL) new lead", { ...input, sourcePath, utm });
